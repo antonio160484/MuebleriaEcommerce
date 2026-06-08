@@ -1,0 +1,114 @@
+@model MuebleriaEcommerce.Models.Producto
+
+@{
+    ViewData["Title"] = "Agregar Mueble";
+    var coloresPredefinidos = ViewBag.ColoresPredefinidos as List<string> ?? new List<string>();
+    var coloresSeleccionados = ViewBag.ColoresSeleccionados as List<string> ?? new List<string>();
+    var colorPersonalizado = ViewBag.ColorPersonalizado as string;
+    var fotosError = ViewData.ModelState["Fotos"] != null && ViewData.ModelState["Fotos"]!.Errors.Any()
+        ? ViewData.ModelState["Fotos"]!.Errors.First().ErrorMessage
+        : null;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-wood text-decoration-none">Panel Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Agregar Mueble</li>
+    </ol>
+</nav>
+
+<h2 class="fw-bold text-dark mb-4"><i class="bi bi-plus-circle-fill text-wood me-2"></i>Agregar Nuevo Mueble</h2>
+
+<div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+    <form asp-action="Crear" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger fs-7 py-2" role="alert"></div>
+
+        <div class="row g-3">
+            <!-- Título -->
+            <div class="col-md-8">
+                <label asp-for="Titulo" class="form-label fw-bold text-muted fs-7">Título / Nombre del Mueble</label>
+                <input asp-for="Titulo" class="form-control rounded-pill px-3" placeholder="Ej: Mesa Comedor Nórdica" required />
+                <span asp-validation-for="Titulo" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Precio -->
+            <div class="col-md-4">
+                <label asp-for="Precio" class="form-label fw-bold text-muted fs-7">Precio contado ($)</label>
+                <input asp-for="Precio" class="form-control rounded-pill px-3" type="number" step="0.01" min="0.01" placeholder="0.00" required />
+                <span asp-validation-for="Precio" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Material -->
+            <div class="col-md-6">
+                <label asp-for="Material" class="form-label fw-bold text-muted fs-7">Material Principal</label>
+                <input asp-for="Material" class="form-control rounded-pill px-3" placeholder="Ej: Madera de Paraíso Maciza" required />
+                <span asp-validation-for="Material" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Dimensiones -->
+            <div class="col-md-6">
+                <label asp-for="Dimensiones" class="form-label fw-bold text-muted fs-7">Dimensiones (Ancho x Profundidad x Alto)</label>
+                <input asp-for="Dimensiones" class="form-control rounded-pill px-3" placeholder="Ej: 160 x 80 x 75 cm" required />
+                <span asp-validation-for="Dimensiones" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Colores Disponibles (Enum predefinidos) -->
+            <div class="col-12 border-top pt-3">
+                <label class="form-label fw-bold text-muted fs-7 mb-2">Colores Base Disponibles (Predefinidos)</label>
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
+                    @foreach (var color in coloresPredefinidos)
+                    {
+                        <div class="col">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="coloresSeleccionados" value="@color" id="chk_@color" 
+                                       @(coloresSeleccionados.Contains(color) ? "checked" : "") />
+                                <label class="form-check-label fw-medium fs-7" for="chk_@color">@color</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Color Personalizado -->
+            <div class="col-md-6 pt-2">
+                <label for="colorPersonalizado" class="form-label fw-bold text-muted fs-7">¿Agregar otro color no listado?</label>
+                <input type="text" name="colorPersonalizado" id="colorPersonalizado" value="@colorPersonalizado" class="form-control rounded-pill px-3" placeholder="Ej: Turquesa, Verde Oliva..." />
+                <span class="form-text fs-8 text-muted">Se agregará junto a los seleccionados arriba.</span>
+            </div>
+
+            <!-- Carga de Imágenes -->
+            <div class="col-md-6 pt-2">
+                <label class="form-label fw-bold text-muted fs-7">Cargar una o varias fotos del producto</label>
+                <input type="file" name="fotos" class="form-control rounded-pill" accept="image/*" multiple required />
+                <span class="form-text fs-8 text-muted">Puedes seleccionar más de un archivo. Primera foto será la de portada.</span>
+                @if (fotosError != null)
+                {
+                    <div class="text-danger fs-7 mt-1">@fotosError</div>
+                }
+            </div>
+
+            <!-- Descripción -->
+            <div class="col-12 border-top pt-3">
+                <label asp-for="Descripcion" class="form-label fw-bold text-muted fs-7">Descripción Detallada</label>
+                <textarea asp-for="Descripcion" class="form-control" rows="4" style="border-radius: 12px;" placeholder="Describe las ventajas, acabados y detalles del mueble..." required></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Botones -->
+            <div class="col-12 mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-wood rounded-pill px-5 py-2.5">
+                    <i class="bi bi-save me-1"></i> Guardar Mueble
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2.5">
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

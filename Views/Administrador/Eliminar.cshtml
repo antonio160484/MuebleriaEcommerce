@@ -1,0 +1,50 @@
+@model MuebleriaEcommerce.Models.Producto
+
+@{
+    ViewData["Title"] = "Eliminar Mueble";
+    var foto = Model.Fotos.FirstOrDefault()?.RutaRelativa ?? "/images/productos/placeholder.jpg";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-wood text-decoration-none">Panel Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Eliminar Mueble</li>
+    </ol>
+</nav>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm p-4 text-center" style="border-radius: 16px; border-top: 5px solid #dc3545 !important;">
+            <span class="fs-1 d-block mb-2">⚠️</span>
+            <h3 class="fw-bold text-danger">¿Confirmar Eliminación?</h3>
+            <p class="text-muted fs-7">Esta acción eliminará de forma permanente el mueble de la base de datos y borrará todas sus imágenes asociadas del servidor. Esta operación no se puede deshacer.</p>
+            
+            <!-- Detalle del Producto a eliminar -->
+            <div class="card bg-light border-0 p-3 my-4 text-start d-flex flex-row align-items-center gap-3" style="border-radius: 12px;">
+                <div style="width: 80px; height: 80px; border-radius: 8px; overflow: hidden;" class="flex-shrink-0">
+                    <img src="@foto" class="w-100 h-100 object-fit-cover" alt="@Model.Titulo" onerror="this.src='https://placehold.co/80x80?text=Mueble'">
+                </div>
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">@Model.Titulo</h5>
+                    <div class="fs-7 text-muted mb-1"><strong class="text-dark">Material:</strong> @Model.Material | <strong class="text-dark">Medidas:</strong> @Model.Dimensiones</div>
+                    <div class="fw-bold text-wood">$@Model.Precio.ToString("N2")</div>
+                </div>
+            </div>
+
+            <!-- Formulario de Confirmación -->
+            <form asp-action="Eliminar" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-medium">
+                        Sí, Eliminar Producto
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

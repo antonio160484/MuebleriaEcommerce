@@ -1,0 +1,93 @@
+@model IEnumerable<MuebleriaEcommerce.Models.Producto>
+
+@{
+    ViewData["Title"] = "Panel de Administración";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark mb-0"><i class="bi bi-shield-lock text-danger me-2"></i>Panel de Administración</h2>
+    <a asp-action="Crear" class="btn btn-wood rounded-pill px-4 py-2">
+        <i class="bi bi-plus-circle me-1"></i> Agregar Nuevo Mueble
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table align-middle table-hover">
+                <thead class="table-light text-muted fs-7">
+                    <tr>
+                        <th scope="col">Foto</th>
+                        <th scope="col">Título</th>
+                        <th scope="col">Material</th>
+                        <th scope="col">Dimensiones</th>
+                        <th scope="col">Colores</th>
+                        <th scope="col" class="text-end">Precio</th>
+                        <th scope="col" class="text-center" style="width: 150px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var producto in Model)
+                    {
+                        var foto = producto.Fotos.FirstOrDefault()?.RutaRelativa ?? "/images/productos/placeholder.jpg";
+                        <tr>
+                            <!-- Miniatura -->
+                            <td>
+                                <div style="width: 60px; height: 60px; border-radius: 8px; overflow: hidden; background-color: #f8f9fa;">
+                                    <img src="@foto" class="w-100 h-100 object-fit-cover" alt="@producto.Titulo" onerror="this.src='https://placehold.co/60x60?text=Mueble'">
+                                </div>
+                            </td>
+                            <!-- Título -->
+                            <td>
+                                <strong class="text-dark">@producto.Titulo</strong>
+                            </td>
+                            <!-- Material -->
+                            <td>
+                                <span class="badge bg-secondary">@producto.Material</span>
+                            </td>
+                            <!-- Dimensiones -->
+                            <td class="fs-7 text-muted">
+                                @producto.Dimensiones
+                            </td>
+                            <!-- Colores -->
+                            <td class="fs-7">
+                                @if (!string.IsNullOrWhiteSpace(producto.Colores))
+                                {
+                                    @producto.Colores
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No especificados</span>
+                                }
+                            </td>
+                            <!-- Precio -->
+                            <td class="text-end fw-bold text-wood">
+                                $@producto.Precio.ToString("N2")
+                            </td>
+                            <!-- Acciones -->
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Editar" asp-route-id="@producto.Id" class="btn btn-sm btn-outline-primary rounded-circle" title="Editar Mueble">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Eliminar" asp-route-id="@producto.Id" class="btn btn-sm btn-outline-danger rounded-circle" title="Eliminar Mueble">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-box-seam fs-1 text-muted mb-3 d-block"></i>
+            <h5 class="fw-bold text-muted">No hay muebles en el catálogo</h5>
+            <p class="text-muted fs-7">Comienza agregando tu primer mueble haciendo clic en el botón de arriba.</p>
+        </div>
+    }
+</div>

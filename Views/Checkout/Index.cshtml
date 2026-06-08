@@ -1,0 +1,168 @@
+@model MuebleriaEcommerce.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Finalizar Compra";
+    var items = ViewBag.Items as IEnumerable<MuebleriaEcommerce.Models.ItemCarrito> ?? new List<MuebleriaEcommerce.Models.ItemCarrito>();
+    decimal total = items.Sum(i => i.Producto!.Precio * i.Cantidad);
+}
+
+<h2 class="fw-bold text-dark mb-4"><i class="bi bi-wallet2 text-wood me-2"></i>Finalizar Compra</h2>
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Formulario de Datos -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+            <h5 class="fw-bold mb-4"><i class="bi bi-person-lines-fill text-wood me-2"></i>Datos del Cliente y Entrega</h5>
+            
+            <form asp-controller="Checkout" asp-action="Procesar" method="post" id="formCheckout">
+                @Html.AntiForgeryToken()
+                
+                <div class="row g-3">
+                    <!-- Nombre Completo -->
+                    <div class="col-12">
+                        <label asp-for="NombreCompleto" class="form-label fw-bold text-muted fs-7"></label>
+                        <input asp-for="NombreCompleto" class="form-control rounded-pill px-3" style="height: 45px;" placeholder="Ej: Juan Pérez" required />
+                        <span asp-validation-for="NombreCompleto" class="text-danger fs-7"></span>
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="col-12">
+                        <label asp-for="Telefono" class="form-label fw-bold text-muted fs-7"></label>
+                        <input asp-for="Telefono" class="form-control rounded-pill px-3" style="height: 45px;" placeholder="Ej: 1122334455" required />
+                        <span asp-validation-for="Telefono" class="text-danger fs-7"></span>
+                    </div>
+
+                    <!-- Método de Entrega -->
+                    <div class="col-12 my-3">
+                        <label class="form-label fw-bold text-muted fs-7 mb-2">Método de Entrega</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="MetodoEntrega" value="Retiro" id="radioRetiro" checked />
+                                <label class="form-check-label fw-medium" for="radioRetiro">
+                                    <i class="bi bi-shop me-1 text-wood"></i> Retiro por sucursal (Gratis)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="MetodoEntrega" value="Envio" id="radioEnvio" />
+                                <label class="form-check-label fw-medium" for="radioEnvio">
+                                    <i class="bi bi-truck me-1 text-wood"></i> Envío a domicilio
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dirección y Detalles (Condicional) -->
+                    <div id="seccionDireccion" class="col-12 d-none pt-2 border-top">
+                        <h6 class="fw-bold text-dark mb-3">Datos de Envío a Domicilio</h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="Direccion" class="form-label fw-bold text-muted fs-7"></label>
+                                <input asp-for="Direccion" class="form-control rounded-pill px-3" style="height: 45px;" placeholder="Calle 123, Piso 1, Depto A" />
+                                <span asp-validation-for="Direccion" class="text-danger fs-7"></span>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="Ciudad" class="form-label fw-bold text-muted fs-7"></label>
+                                <input asp-for="Ciudad" class="form-control rounded-pill px-3" style="height: 45px;" placeholder="Localidad o Ciudad" />
+                                <span asp-validation-for="Ciudad" class="text-danger fs-7"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="CodigoPostal" class="form-label fw-bold text-muted fs-7"></label>
+                                <input asp-for="CodigoPostal" class="form-control rounded-pill px-3" style="height: 45px;" placeholder="C.P." />
+                                <span asp-validation-for="CodigoPostal" class="text-danger fs-7"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notas Adicionales -->
+                    <div class="col-12 border-top pt-3">
+                        <label asp-for="Notas" class="form-label fw-bold text-muted fs-7"></label>
+                        <textarea asp-for="Notas" class="form-control" style="border-radius: 12px;" rows="3" placeholder="Aclaraciones para la entrega o despacho..."></textarea>
+                    </div>
+
+                    <!-- Botón Enviar -->
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-wood w-100 rounded-pill py-3 fs-5 d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                            <i class="bi bi-whatsapp"></i> Finalizar Compra y Enviar por WhatsApp
+                        </button>
+                        <p class="text-center text-muted fs-7 mt-2 mb-0">Al presionar el botón serás redirigido a WhatsApp para confirmar y pagar.</p>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Detalle de Productos -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px; background-color: #fff;">
+            <h5 class="fw-bold mb-4">Muebles en tu Pedido</h5>
+            
+            <div class="list-group list-group-flush mb-4">
+                @foreach (var item in items)
+                {
+                    var subtotal = item.Producto!.Precio * item.Cantidad;
+                    var foto = item.Producto.Fotos.FirstOrDefault()?.RutaRelativa ?? "/images/productos/placeholder.jpg";
+                    
+                    <div class="list-group-item bg-transparent border-0 px-0 d-flex gap-3 align-items-center mb-3">
+                        <div style="width: 55px; height: 55px; border-radius: 8px; overflow: hidden; background-color: #f8f9fa;" class="flex-shrink-0">
+                            <img src="@foto" class="w-100 h-100 object-fit-cover" alt="@item.Producto.Titulo" onerror="this.src='https://placehold.co/55x55?text=Mueble'">
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">@item.Producto.Titulo</h6>
+                            <span class="fs-7 text-muted">@item.Cantidad x $@item.Producto.Precio.ToString("N0")</span>
+                        </div>
+                        <span class="fw-bold text-dark text-end" style="font-size: 0.95rem;">
+                            $@subtotal.ToString("N0")
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <div class="border-top pt-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <strong class="text-dark">$@total.ToString("N2")</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                    <span class="text-muted">Despacho</span>
+                    <span class="text-success fw-medium">A coordinar</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fs-6 text-dark fw-bold">Total a Transferir</span>
+                    <span class="fs-3 fw-bold text-wood">$@total.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const radioRetiro = document.getElementById("radioRetiro");
+            const radioEnvio = document.getElementById("radioEnvio");
+            const seccionDireccion = document.getElementById("seccionDireccion");
+            
+            const inputsDireccion = seccionDireccion.querySelectorAll("input");
+
+            function toggleDireccion() {
+                if (radioEnvio.checked) {
+                    seccionDireccion.classList.remove("d-none");
+                    inputsDireccion.forEach(input => input.setAttribute("required", "required"));
+                } else {
+                    seccionDireccion.classList.add("d-none");
+                    inputsDireccion.forEach(input => input.removeAttribute("required"));
+                }
+            }
+
+            // Escuchar cambios
+            radioRetiro.addEventListener("change", toggleDireccion);
+            radioEnvio.addEventListener("change", toggleDireccion);
+
+            // Verificar estado inicial (por ejemplo, si falla la validación del backend y recarga la página)
+            toggleDireccion();
+        });
+    </script>
+}

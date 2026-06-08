@@ -1,0 +1,129 @@
+@model MuebleriaEcommerce.Models.Producto
+
+@{
+    ViewData["Title"] = Model.Titulo;
+    var fotos = Model.Fotos.ToList();
+}
+
+<div class="row g-5 mt-2">
+    <!-- Columna Izquierda: Galería de Imágenes -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-2" style="border-radius: 16px;">
+            @if (fotos.Count > 1)
+            {
+                <!-- Carrusel de Bootstrap 5 para múltiples imágenes -->
+                <div id="carruselMueble" class="carousel slide carousel-dark" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        @for (int i = 0; i < fotos.Count; i++)
+                        {
+                            <button type="button" data-bs-target="#carruselMueble" data-bs-slide-to="@i" class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")" aria-label="Slide @i"></button>
+                        }
+                    </div>
+                    <div class="carousel-inner" style="border-radius: 12px; height: 450px; background-color: #f8f9fa;">
+                        @for (int i = 0; i < fotos.Count; i++)
+                        {
+                            <div class="carousel-item h-100 @(i == 0 ? "active" : "")">
+                                <img src="@fotos[i].RutaRelativa" class="d-block w-100 h-100 object-fit-contain" alt="Imagen @(i + 1) de @Model.Titulo" onerror="this.src='https://placehold.co/600x450?text=Sin+Imagen'">
+                            </div>
+                        }
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carruselMueble" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Anterior</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carruselMueble" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Siguiente</span>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <!-- Imagen única -->
+                var rutaFoto = fotos.FirstOrDefault()?.RutaRelativa ?? "/images/productos/placeholder.jpg";
+                <div style="border-radius: 12px; height: 450px; overflow: hidden; background-color: #f8f9fa;">
+                    <img src="@rutaFoto" class="w-100 h-100 object-fit-contain" alt="@Model.Titulo" onerror="this.src='https://placehold.co/600x450?text=Sin+Imagen'">
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Detalle Técnico y Compra -->
+    <div class="col-md-6 d-flex flex-column justify-content-between">
+        <div>
+            <!-- Breadcrumbs -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-wood text-decoration-none">Catálogo</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Titulo</li>
+                </ol>
+            </nav>
+
+            <h1 class="display-6 fw-bold text-dark mb-3">@Model.Titulo</h1>
+
+            <!-- Precio destacado -->
+            <div class="p-3 bg-white shadow-xs rounded-3 border-start border-wood border-4 mb-4 d-inline-block">
+                <span class="text-muted d-block fs-7">Precio contado / transferencia</span>
+                <span class="fs-2 fw-bold text-wood">$@Model.Precio.ToString("N2")</span>
+            </div>
+
+            <!-- Ficha Técnica -->
+            <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 12px;">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-wood me-2"></i>Especificaciones del Mueble</h5>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <span class="text-muted d-block fs-7">Material</span>
+                        <strong class="text-dark">@Model.Material</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted d-block fs-7">Dimensiones</span>
+                        <strong class="text-dark">@Model.Dimensiones</strong>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block fs-7 mb-1">Colores disponibles</span>
+                        <div>
+                            @if (!string.IsNullOrWhiteSpace(Model.Colores))
+                            {
+                                foreach (var color in Model.Colores.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                                {
+                                    <span class="badge bg-secondary me-1 py-2 px-3 fs-7" style="background-color: #6c757d;">@color.Trim()</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted fs-7">No especificados</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descripción larga -->
+            <div class="mb-4">
+                <h5 class="fw-bold text-dark">Descripción</h5>
+                <p class="text-muted" style="line-height: 1.6; text-align: justify;">
+                    @Model.Descripcion
+                </p>
+            </div>
+        </div>
+
+        <!-- Formulario de Agregar al Carrito -->
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 12px; background-color: #fff;">
+            <form asp-controller="Carrito" asp-action="Agregar" method="post" class="row g-3 align-items-center">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productoId" value="@Model.Id" />
+                
+                <div class="col-4 col-md-3">
+                    <label for="cantidad" class="form-label fs-7 fw-bold text-muted">Cantidad</label>
+                    <input type="number" id="cantidad" name="cantidad" value="1" min="1" max="10" class="form-control text-center rounded-pill" style="height: 48px;" required>
+                </div>
+                
+                <div class="col-8 col-md-9 pt-4">
+                    <button type="submit" class="btn btn-wood w-100 rounded-pill fs-5 d-flex align-items-center justify-content-center gap-2" style="height: 48px;">
+                        <i class="bi bi-cart-plus"></i> Agregar al Carrito
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

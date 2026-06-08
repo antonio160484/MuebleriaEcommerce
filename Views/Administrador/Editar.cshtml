@@ -1,0 +1,142 @@
+@model MuebleriaEcommerce.Models.Producto
+
+@{
+    ViewData["Title"] = "Editar Mueble";
+    var coloresPredefinidos = ViewBag.ColoresPredefinidos as List<string> ?? new List<string>();
+    var coloresSeleccionados = ViewBag.ColoresSeleccionados as List<string> ?? new List<string>();
+    var colorPersonalizado = ViewBag.ColorPersonalizado as string;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-wood text-decoration-none">Panel Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editar Mueble</li>
+    </ol>
+</nav>
+
+<h2 class="fw-bold text-dark mb-4"><i class="bi bi-pencil-square text-wood me-2"></i>Editar Mueble: @Model.Titulo</h2>
+
+<div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+    <form asp-action="Editar" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger fs-7 py-2" role="alert"></div>
+
+        <div class="row g-3">
+            <!-- Título -->
+            <div class="col-md-8">
+                <label asp-for="Titulo" class="form-label fw-bold text-muted fs-7">Título / Nombre del Mueble</label>
+                <input asp-for="Titulo" class="form-control rounded-pill px-3" required />
+                <span asp-validation-for="Titulo" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Precio -->
+            <div class="col-md-4">
+                <label asp-for="Precio" class="form-label fw-bold text-muted fs-7">Precio contado ($)</label>
+                <input asp-for="Precio" class="form-control rounded-pill px-3" type="number" step="0.01" min="0.01" required />
+                <span asp-validation-for="Precio" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Material -->
+            <div class="col-md-6">
+                <label asp-for="Material" class="form-label fw-bold text-muted fs-7">Material Principal</label>
+                <input asp-for="Material" class="form-control rounded-pill px-3" required />
+                <span asp-validation-for="Material" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Dimensiones -->
+            <div class="col-md-6">
+                <label asp-for="Dimensiones" class="form-label fw-bold text-muted fs-7">Dimensiones</label>
+                <input asp-for="Dimensiones" class="form-control rounded-pill px-3" required />
+                <span asp-validation-for="Dimensiones" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Colores Disponibles (Enum predefinidos) -->
+            <div class="col-12 border-top pt-3">
+                <label class="form-label fw-bold text-muted fs-7 mb-2">Colores Base Disponibles (Predefinidos)</label>
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
+                    @foreach (var color in coloresPredefinidos)
+                    {
+                        <div class="col">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="coloresSeleccionados" value="@color" id="chk_@color" 
+                                       @(coloresSeleccionados.Contains(color) ? "checked" : "") />
+                                <label class="form-check-label fw-medium fs-7" for="chk_@color">@color</label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Color Personalizado -->
+            <div class="col-md-6 pt-2">
+                <label for="colorPersonalizado" class="form-label fw-bold text-muted fs-7">¿Agregar o cambiar color no listado?</label>
+                <input type="text" name="colorPersonalizado" id="colorPersonalizado" value="@colorPersonalizado" class="form-control rounded-pill px-3" placeholder="Ej: Turquesa, Verde Oliva..." />
+                <span class="form-text fs-8 text-muted">Se combinará junto a los colores base seleccionados.</span>
+            </div>
+
+            <!-- Cargar Nuevas Fotos -->
+            <div class="col-md-6 pt-2">
+                <label class="form-label fw-bold text-muted fs-7">Cargar imágenes adicionales</label>
+                <input type="file" name="nuevasFotos" class="form-control rounded-pill" accept="image/*" multiple />
+                <span class="form-text fs-8 text-muted">Deja en blanco si no deseas agregar nuevas fotos.</span>
+            </div>
+
+            <!-- Imágenes Existentes (Gestión y eliminación selectiva) -->
+            <div class="col-12 border-top pt-3">
+                <label class="form-label fw-bold text-muted fs-7 mb-3">Imágenes Existentes (Marca para eliminar físicamente)</label>
+                @if (Model.Fotos != null && Model.Fotos.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var foto in Model.Fotos)
+                        {
+                            <div class="col-6 col-sm-4 col-md-3 col-lg-2 text-center">
+                                <div class="card border p-1 position-relative" style="border-radius: 10px;">
+                                    <div style="height: 120px; overflow: hidden; border-radius: 8px; background-color: #f8f9fa;">
+                                        <img src="@foto.RutaRelativa" class="w-100 h-100 object-fit-cover" alt="Foto Mueble" onerror="this.src='https://placehold.co/120x120?text=Error'">
+                                    </div>
+                                    <div class="card-footer bg-transparent border-0 pt-2 px-1 pb-1">
+                                        <div class="form-check d-inline-block">
+                                            <input class="form-check-input" type="checkbox" name="fotosAEliminar" value="@foto.Id" id="del_@foto.Id" />
+                                            <label class="form-check-label text-danger fw-bold fs-8" for="del_@foto.Id">
+                                                <i class="bi bi-trash"></i> Eliminar
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning py-2 fs-7" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i> Este mueble no cuenta con imágenes asociadas actualmente. Se requiere cargar alguna nueva.
+                    </div>
+                }
+            </div>
+
+            <!-- Descripción -->
+            <div class="col-12 border-top pt-3">
+                <label asp-for="Descripcion" class="form-label fw-bold text-muted fs-7">Descripción Detallada</label>
+                <textarea asp-for="Descripcion" class="form-control" rows="4" style="border-radius: 12px;" required></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger fs-7"></span>
+            </div>
+
+            <!-- Botones -->
+            <div class="col-12 mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-wood rounded-pill px-5 py-2.5">
+                    <i class="bi bi-save me-1"></i> Guardar Cambios
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-2.5">
+                    Cancelar
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
